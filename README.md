@@ -91,9 +91,7 @@ Vos Alt+0201 vous attendent là où vous les aviez laissés.
 
 - **Vie privée** – CapsAccents utilise un crochet clavier, mais ne regarde que la rangée du haut et `ù`,
   seulement quand Verr. Maj est enclenché, et n'enregistre ni n'envoie rien. Il ne se connecte à Internet
-  que quand vous cliquez sur *Rechercher des mises à jour*. Comme intercepter le clavier et démarrer avec
-  Windows est aussi le passe-temps favori des logiciels malveillants, certains antivirus ou outils
-  d'entreprise peuvent le regarder de travers. Le code est entièrement ici, il n'a rien à cacher.
+  que quand vous cliquez sur *Rechercher des mises à jour*.
 - **Fenêtres administrateur** – Windows interdit à une application normale de taper dans une fenêtre
   lancée en administrateur : là, Verr. Maj garde son comportement habituel.
 - **Prérequis** – Windows 10 (1903 ou plus récent) ou Windows 11, avec le .NET Framework 4.8 déjà fourni
@@ -103,12 +101,30 @@ Vos Alt+0201 vous attendent là où vous les aviez laissés.
 - **Ancienne version** – si le prototype PowerShell `MajAccents.ps1` tourne encore, il est arrêté et
   supprimé automatiquement à l'installation.
 
+## Et les antivirus ?
+
+Chaque release donne le lien vers son analyse **VirusTotal** (en bas des notes de version). Spoiler :
+une poignée de moteurs sur près de 70 lèvent un sourcil, avec des noms aussi précis que `Backdoor.Gen`
+ou `MSIL_Heur.A`.
+
+Rien de personnel : un petit exe tout neuf, non signé, qui écoute le clavier et démarre avec Windows,
+c'est exactement le portrait-robot que leurs heuristiques ont appris à soupçonner. CapsAccents coche
+toutes les cases… pour la bonne cause. La version 1.0.1 a déjà retiré tout ce qui ressemblait de près
+ou de loin à des manières de logiciel malveillant (WMI, auto-suppression via `cmd`, écriture du démarrage
+automatique depuis Téléchargements) ; ce qui reste, c'est le cœur du métier, et on ne va pas maquiller
+le code pour passer sous les radars.
+
+La suite logique : faire signer l'exe (programme gratuit [SignPath Foundation](https://signpath.org) pour
+les projets open source) et signaler les faux positifs aux éditeurs concernés. Et le code est entièrement
+ici, lisible par n'importe qui, antivirus compris.
+
 ## Ligne de commande
 
 | | |
 |---|---|
 | `CapsAccents.exe` | installe / met à jour (copie téléchargée) ou démarre (copie installée) |
 | `CapsAccents.exe --install [--quiet]` | force l'installation ou la mise à jour, sans fenêtre avec `--quiet` |
+| `CapsAccents.exe --register` | appelé par l'installation sur la copie installée (démarrage, menu Démarrer, Applications installées) |
 | `CapsAccents.exe --uninstall [--quiet]` | désinstalle |
 | `CapsAccents.exe --self-test rapport.txt` | lance les vérifications intégrées (utilisé par la CI) |
 
