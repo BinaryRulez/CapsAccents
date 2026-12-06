@@ -1,20 +1,33 @@
 using System;
-using System.Diagnostics;
 using System.IO;
-using System.Management;
+using System.Threading;
 using CapsAccents.Core;
 using Microsoft.Win32;
 
 namespace CapsAccents.Setup
 {
     /// <summary>
-    /// Removes the original PowerShell prototype ("MajAccents.ps1"): its startup entry, its running
-    /// instance and its folder, so that both versions never run side by side.
+    /// Removes the original PowerShell prototype ("MajAccents.ps1"): its startup entry and its folder.
+    /// If it is still running, the user is asked to quit it (it will not start again with Windows).
     /// </summary>
     internal static class LegacyCleanup
     {
         private const string LegacyName = "MajAccents";
         private const string LegacyScript = "MajAccents.ps1";
+        private const string LegacyMutex = @"Local\MajAccents-5E1C7A90";
+
+        /// <summary>True while the PowerShell version is running (it holds a named mutex).</summary>
+        public static bool IsLegacyRunning
+        {
+            get
+            {
+                Mutex mutex;
+                if (!Mutex.TryOpenExisting(LegacyMutex, out mutex))
+                    return false;
+                mutex.Dispose();
+                return true;
+            }
+        }
 
         public static void Run()
         {
@@ -34,10 +47,9 @@ namespace CapsAccents.Setup
                 Log.Write("Legacy startup cleanup failed: " + ex.Message);
             }
 
-            StopLegacyProcesses();
-
             try
             {
+                // The running script does not lock its file, so the folder can go even if it still runs.
                 string folder = Path.Combine(Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData), LegacyName);
                 if (File.Exists(Path.Combine(folder, LegacyScript)))
                 {
@@ -48,38 +60,6 @@ namespace CapsAccents.Setup
             catch (Exception ex)
             {
                 Log.Write("Legacy folder cleanup failed: " + ex.Message);
-            }
-        }
-
-        private static void StopLegacyProcesses()
-        {
-            try
-            {
-                const string query = "SELECT ProcessId, CommandLine FROM Win32_Process WHERE Name = 'powershell.exe'";
-                using (var searcher = new ManagementObjectSearcher(query))
-                using (ManagementObjectCollection results = searcher.Get())
-                {
-                    foreach (ManagementBaseObject process in results)
-                    {
-                        using (process)
-                        {
-                            string commandLine = process["CommandLine"] as string;
-                            if (commandLine == null || commandLine.IndexOf(LegacyScript, StringComparison.OrdinalIgnoreCase) < 0)
-                                continue;
-                            int id = Convert.ToInt32(process["ProcessId"]);
-                            using (Process p = Process.GetProcessById(id))
-                            {
-                                p.Kill();
-                                p.WaitForExit(3000);
-                            }
-                            Log.Write("Stopped the PowerShell version (PID " + id + ").");
-                        }
-                    }
-                }
-            }
-            catch (Exception ex)
-            {
-                Log.Write("Legacy process cleanup failed: " + ex.Message);
             }
         }
     }

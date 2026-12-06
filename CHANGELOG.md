@@ -4,6 +4,20 @@ All notable changes to CapsAccents are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 The section matching a version becomes the notes of its GitHub release.
 
+## [1.0.1] - 2026-12-06
+
+Moins de faux positifs antivirus : l'application ne fait plus rien qui ressemble, de loin, à ce que font les logiciels malveillants.
+
+### Modifié
+- Le démarrage automatique, le raccourci du menu Démarrer et l'entrée « Applications installées » sont écrits
+  par la copie installée (`%LOCALAPPDATA%\Programs\CapsAccents`), et non plus par le fichier téléchargé
+  resté dans Téléchargements ou `%TEMP%`.
+- Plus aucun appel WMI : l'ancienne version PowerShell n'est plus recherchée parmi les processus. Son démarrage
+  automatique et ses fichiers sont toujours supprimés ; si elle tourne encore, un message invite à la quitter.
+- La désinstallation n'utilise plus d'invite de commandes cachée (`cmd /c … rmdir`) : l'exe en cours
+  d'exécution est simplement déplacé dans `%TEMP%`, nettoyé par Windows ou par la prochaine installation.
+- Chaque release indique désormais le lien vers son analyse VirusTotal.
+
 ## [1.0.0] - 2026-12-06
 
 First release as a standalone Windows app (it replaces the `MajAccents.ps1` PowerShell prototype).

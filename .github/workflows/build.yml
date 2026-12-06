@@ -139,6 +139,7 @@ jobs:
           cd dist
           sha256sum CapsAccents.exe install.ps1 > SHA256SUMS.txt
           cat SHA256SUMS.txt
+          EXE_SHA256=$(sha256sum CapsAccents.exe | cut -d' ' -f1)
           # Release notes = the matching section of CHANGELOG.md
           awk -v v="$VERSION" '
             $0 ~ "^## \\[?" v "\\]?" { found=1; next }
@@ -150,6 +151,8 @@ jobs:
           ---
           **Install or update** (PowerShell, no admin rights): \`irm https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/install.ps1 | iex\`
           or download **CapsAccents.exe** below and double-click it.
+
+          **VirusTotal**: https://www.virustotal.com/gui/file/${EXE_SHA256}
           EOF
           gh release create "v$VERSION" CapsAccents.exe install.ps1 SHA256SUMS.txt \
             --title "CapsAccents $VERSION" --notes-file notes.md --target "$GITHUB_SHA"

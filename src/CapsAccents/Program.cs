@@ -12,6 +12,7 @@ namespace CapsAccents
     /// <list type="bullet">
     /// <item>double-click on a downloaded copy (or <c>--install</c>): install / update, then start;</item>
     /// <item>installed copy (Start menu, <c>--autostart</c> at logon): run in the notification area;</item>
+    /// <item><c>--register</c>: run by the installer on the installed copy (startup entry, Start menu, Installed apps);</item>
     /// <item><c>--uninstall [--quiet]</c>: called by Settings › Apps › Installed apps;</item>
     /// <item><c>--self-test report.txt</c>: automated checks used by the CI.</item>
     /// </list>
@@ -32,6 +33,9 @@ namespace CapsAccents
 
                 if (HasFlag(args, "--uninstall"))
                     return Installer.Uninstall();
+
+                if (HasFlag(args, "--register"))
+                    return Installer.Register();
 
                 if (HasFlag(args, "--install") || !AppInfo.IsRunningFromInstallDir)
                     return Installer.Install(HasFlag(args, "--install"));

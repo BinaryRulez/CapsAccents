@@ -36,16 +36,11 @@ namespace CapsAccents.Setup
 
             try
             {
-                LegacyCleanup.Run();
                 SingleInstance.StopRunningInstance();
-
                 Directory.CreateDirectory(AppInfo.InstallDir);
                 if (!AppInfo.IsRunningFromInstallDir)
                     CopyWithRetry(AppInfo.CurrentExe, AppInfo.InstalledExe);
-
-                SetAutostart(true);
-                RefreshRegistration();
-                Log.Write("Installed " + AppInfo.VersionText + " to " + AppInfo.InstallDir);
+                Log.Write("Copied " + AppInfo.VersionText + " to " + AppInfo.InstallDir);
             }
             catch (Exception ex)
             {
@@ -53,8 +48,43 @@ namespace CapsAccents.Setup
                 return 1;
             }
 
+            // Startup entry, Start menu and "Installed apps" are written by the installed copy itself, never by a
+            // file sitting in Downloads or %TEMP% (antivirus heuristics rightly find the latter suspicious).
+            string quiet = Dialogs.Quiet ? " --quiet" : string.Empty;
+            int code = RunInstalled("--register" + quiet, true);
+            if (code != 0)
+                return code;
+
             bool isUpdate = installed != null && installed < AppInfo.Version;
-            StartInstalled((isUpdate ? "--updated" : "--welcome") + (Dialogs.Quiet ? " --quiet" : string.Empty));
+            RunInstalled((isUpdate ? "--updated" : "--welcome") + quiet, false);
+            return 0;
+        }
+
+        /// <summary>
+        /// "--register", run by the installed copy right after it was copied: startup entry, Start menu shortcut,
+        /// "Installed apps" entry, and removal of leftovers (previous PowerShell version, old temporary files).
+        /// </summary>
+        public static int Register()
+        {
+            if (!AppInfo.IsRunningFromInstallDir)
+                return Install(true);
+
+            try
+            {
+                LegacyCleanup.Run();
+                CleanTemporaryFiles();
+                SetAutostart(true);
+                RefreshRegistration();
+                Log.Write("Registered " + AppInfo.VersionText);
+            }
+            catch (Exception ex)
+            {
+                Dialogs.Error(Strings.InstallFailed(ex.Message));
+                return 1;
+            }
+
+            if (LegacyCleanup.IsLegacyRunning)
+                Dialogs.Info(Strings.LegacyStillRunning);
             return 0;
         }
 
@@ -152,13 +182,42 @@ namespace CapsAccents.Setup
             }
         }
 
-        private static void StartInstalled(string argument)
+        /// <summary>Starts the installed copy; when <paramref name="wait"/> is true, returns its exit code.</summary>
+        private static int RunInstalled(string arguments, bool wait)
         {
-            Process.Start(new ProcessStartInfo(AppInfo.InstalledExe, argument)
+            using (Process process = Process.Start(new ProcessStartInfo(AppInfo.InstalledExe, arguments)
             {
                 UseShellExecute = false,
                 WorkingDirectory = AppInfo.InstallDir,
-            });
+            }))
+            {
+                if (!wait)
+                    return 0;
+                process.WaitForExit();
+                return process.ExitCode;
+            }
+        }
+
+        /// <summary>Removes downloaded updates and uninstalled copies left in %TEMP% by previous runs.</summary>
+        private static void CleanTemporaryFiles()
+        {
+            string temp = Path.GetTempPath();
+            foreach (string dir in SafeList(() => Directory.GetDirectories(temp, AppInfo.Name + "-update-*")))
+                TryDelete(() => Directory.Delete(dir, true));
+            foreach (string file in SafeList(() => Directory.GetFiles(temp, AppInfo.Name + "-uninstalled-*.exe")))
+                TryDelete(() => File.Delete(file));
+        }
+
+        private static string[] SafeList(Func<string[]> list)
+        {
+            try
+            {
+                return list();
+            }
+            catch (Exception)
+            {
+                return new string[0];
+            }
         }
 
         private static void CopyWithRetry(string source, string destination)
@@ -192,15 +251,11 @@ namespace CapsAccents.Setup
                 return;
             }
 
-            // A running exe cannot delete itself: a hidden cmd removes the folder once this process has exited.
-            string script = string.Format("/d /c ping 127.0.0.1 -n 3 > nul & rmdir /s /q {0}", Quote(AppInfo.InstallDir));
-            Process.Start(new ProcessStartInfo(Path.Combine(Environment.SystemDirectory, "cmd.exe"), script)
-            {
-                UseShellExecute = false,
-                CreateNoWindow = true,
-                WindowStyle = ProcessWindowStyle.Hidden,
-                WorkingDirectory = Path.GetTempPath(),
-            });
+            // A running exe cannot delete itself, but it can be moved: it goes to %TEMP% (cleaned by Windows,
+            // or by the next install), then the now-empty folder is removed.
+            string parked = Path.Combine(Path.GetTempPath(), AppInfo.Name + "-uninstalled-" + Guid.NewGuid().ToString("N") + ".exe");
+            TryDelete(() => File.Move(AppInfo.CurrentExe, parked));
+            TryDelete(() => Directory.Delete(AppInfo.InstallDir, true));
         }
 
         private static void TryDelete(Action action)

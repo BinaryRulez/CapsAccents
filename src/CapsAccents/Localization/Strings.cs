@@ -71,6 +71,14 @@ namespace CapsAccents.Localization
         public static string NoExeInRelease { get { return T("The latest release does not contain CapsAccents.exe.", "La dernière version publiée ne contient pas CapsAccents.exe."); } }
         public static string InstallFailed(string reason) { return string.Format(T("CapsAccents could not be installed:\n\n{0}", "CapsAccents n'a pas pu être installé :\n\n{0}"), reason); }
         public static string UninstallConfirm { get { return T("Uninstall CapsAccents?", "Désinstaller CapsAccents ?"); } }
+        public static string LegacyStillRunning
+        {
+            get
+            {
+                return T("The previous PowerShell version (MajAccents) is still running: right-click its É icon and choose \"Quitter\". It will not start with Windows any more.",
+                         "L'ancienne version PowerShell (MajAccents) tourne encore : clic droit sur son icône É, puis « Quitter ». Elle ne redémarrera plus avec Windows.");
+            }
+        }
         public static string Uninstalled { get { return T("CapsAccents has been uninstalled.", "CapsAccents a été désinstallé."); } }
         public static string HookFailed(int error) { return string.Format(T("Could not install the keyboard hook (Windows error {0}).", "Impossible d'installer le crochet clavier (erreur Windows {0})."), error); }
         public static string UnexpectedError(string reason) { return string.Format(T("Unexpected error:\n\n{0}", "Erreur inattendue :\n\n{0}"), reason); }
