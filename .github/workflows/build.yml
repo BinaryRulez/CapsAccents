@@ -1,0 +1,155 @@
+name: Build
+
+# Every push and pull request is built and tested on Windows.
+# On main, if the <Version> in src/CapsAccents/CapsAccents.csproj has no "v<version>" tag yet,
+# the release job tags that commit and publishes a GitHub release automatically.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+  workflow_dispatch:
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+jobs:
+  build:
+    name: Build and test (Windows)
+    runs-on: windows-latest
+    outputs:
+      version: ${{ steps.version.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Read version
+        id: version
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content src/CapsAccents/CapsAccents.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
+          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid <Version> '$version' (expected major.minor.patch)" }
+          "version=$version" >> $env:GITHUB_OUTPUT
+          Write-Host "Version $version"
+
+      - name: Build
+        shell: pwsh
+        run: |
+          dotnet build src/CapsAccents/CapsAccents.csproj -c Release -p:ContinuousIntegrationBuild=true
+          New-Item -ItemType Directory -Force dist | Out-Null
+          Copy-Item src/CapsAccents/bin/Release/net48/CapsAccents.exe dist/
+          Copy-Item install.ps1 dist/
+
+      - name: Check install.ps1 syntax
+        shell: powershell   # Windows PowerShell 5.1, like the users' machines
+        run: |
+          $errors = $null
+          [void][System.Management.Automation.Language.Parser]::ParseFile("$PWD\install.ps1", [ref]$null, [ref]$errors)
+          if ($errors) { $errors | ForEach-Object { Write-Error $_ }; exit 1 }
+          Write-Host 'install.ps1: OK'
+
+      - name: Self-test (key logic on the French AZERTY layout, icon, translations)
+        shell: pwsh
+        run: |
+          $p = Start-Process dist/CapsAccents.exe -ArgumentList '--self-test', "$PWD\self-test.txt" -PassThru
+          if (-not $p.WaitForExit(60000)) { $p.Kill(); throw 'Self-test timed out' }
+          Get-Content self-test.txt -Encoding utf8
+          if ($p.ExitCode -ne 0) { throw "Self-test failed (exit code $($p.ExitCode))" }
+
+      - name: Install / uninstall cycle
+        shell: pwsh
+        run: |
+          $exe = "$env:LOCALAPPDATA\Programs\CapsAccents\CapsAccents.exe"
+          $uninstallKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Uninstall\CapsAccents'
+          $runKey = 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run'
+          function Invoke-App([string]$Path, [string[]]$Arguments) {
+            $p = Start-Process $Path -ArgumentList $Arguments -PassThru
+            if (-not $p.WaitForExit(60000)) { $p.Kill(); throw "$Arguments timed out" }
+            if ($p.ExitCode -ne 0) { throw "$Arguments failed (exit code $($p.ExitCode))" }
+          }
+          function Assert($Condition, [string]$Message) { if (-not $Condition) { throw "FAILED: $Message" }; Write-Host "OK: $Message" }
+
+          Invoke-App dist/CapsAccents.exe '--install', '--quiet'
+          Start-Sleep -Seconds 3
+          Assert (Test-Path $exe) 'exe copied to %LOCALAPPDATA%\Programs\CapsAccents'
+          $entry = Get-ItemProperty $uninstallKey
+          Assert ($entry.DisplayVersion -eq '${{ steps.version.outputs.version }}') "Installed apps entry, version $($entry.DisplayVersion)"
+          Assert ($entry.UninstallString -like '*--uninstall*') 'uninstall command registered'
+          Assert ((Get-ItemProperty $runKey).CapsAccents -like '*--autostart*') 'starts with the session'
+          Assert (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\CapsAccents.lnk") 'Start menu shortcut'
+          Assert (Get-Process CapsAccents -ErrorAction SilentlyContinue) 'running in the notification area'
+
+          Invoke-App dist/CapsAccents.exe '--install', '--quiet'   # reinstall over a running copy (update path)
+          Start-Sleep -Seconds 3
+          Assert (@(Get-Process CapsAccents -ErrorAction SilentlyContinue).Count -eq 1) 'exactly one instance after reinstall'
+
+          Invoke-App $exe '--uninstall', '--quiet'
+          Start-Sleep -Seconds 5
+          Assert (-not (Get-Process CapsAccents -ErrorAction SilentlyContinue)) 'stopped'
+          Assert (-not (Test-Path $uninstallKey)) 'Installed apps entry removed'
+          Assert ($null -eq (Get-ItemProperty $runKey).CapsAccents) 'startup entry removed'
+          Assert (-not (Test-Path "$env:LOCALAPPDATA\Programs\CapsAccents")) 'files removed'
+
+      - name: Show log
+        if: always()
+        shell: pwsh
+        run: if (Test-Path "$env:TEMP\CapsAccents.log") { Get-Content "$env:TEMP\CapsAccents.log" }
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: CapsAccents-${{ steps.version.outputs.version }}
+          path: dist/
+          if-no-files-found: error
+
+  release:
+    name: Publish release
+    needs: build
+    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    env:
+      GH_TOKEN: ${{ github.token }}
+      VERSION: ${{ needs.build.outputs.version }}
+    steps:
+      - uses: actions/checkout@v5
+
+      - name: Skip if this version is already released
+        id: check
+        run: |
+          if gh release view "v$VERSION" >/dev/null 2>&1; then
+            echo "v$VERSION already exists: nothing to publish."
+            echo "publish=false" >> "$GITHUB_OUTPUT"
+          else
+            echo "publish=true" >> "$GITHUB_OUTPUT"
+          fi
+
+      - uses: actions/download-artifact@v8
+        if: steps.check.outputs.publish == 'true'
+        with:
+          name: CapsAccents-${{ needs.build.outputs.version }}
+          path: dist
+
+      - name: Create release v${{ needs.build.outputs.version }}
+        if: steps.check.outputs.publish == 'true'
+        run: |
+          cd dist
+          sha256sum CapsAccents.exe install.ps1 > SHA256SUMS.txt
+          cat SHA256SUMS.txt
+          # Release notes = the matching section of CHANGELOG.md
+          awk -v v="$VERSION" '
+            $0 ~ "^## \\[?" v "\\]?" { found=1; next }
+            found && /^## / { exit }
+            found { print }
+          ' ../CHANGELOG.md > notes.md
+          cat >> notes.md <<EOF
+
+          ---
+          **Install or update** (PowerShell, no admin rights): \`irm https://raw.githubusercontent.com/${GITHUB_REPOSITORY}/main/install.ps1 | iex\`
+          or download **CapsAccents.exe** below and double-click it.
+          EOF
+          gh release create "v$VERSION" CapsAccents.exe install.ps1 SHA256SUMS.txt \
+            --title "CapsAccents $VERSION" --notes-file notes.md --target "$GITHUB_SHA"

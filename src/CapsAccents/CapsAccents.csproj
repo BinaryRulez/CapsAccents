@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <!-- ▼ Bump this to publish a new release: the "Build" workflow tags and releases it automatically. -->
+    <Version>1.0.0</Version>
+
+    <!-- .NET Framework 4.8 ships with Windows 10 (1903+) and Windows 11: nothing to install, one small exe. -->
+    <TargetFramework>net48</TargetFramework>
+    <OutputType>WinExe</OutputType>
+    <LangVersion>7.3</LangVersion>
+    <Nullable>disable</Nullable>
+    <RootNamespace>CapsAccents</RootNamespace>
+    <AssemblyName>CapsAccents</AssemblyName>
+    <ApplicationIcon>..\..\assets\CapsAccents.ico</ApplicationIcon>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <PlatformTarget>AnyCPU</PlatformTarget>
+    <Prefer32Bit>false</Prefer32Bit>
+
+    <Product>CapsAccents</Product>
+    <AssemblyTitle>CapsAccents</AssemblyTitle>
+    <Description>CapsAccents – Caps Lock types accented capitals (É È Ç À Ù) on AZERTY keyboards</Description>
+    <Company>BinaryRulez</Company>
+    <Authors>BinaryRulez</Authors>
+    <Copyright>Copyright © 2026 BinaryRulez – MIT License</Copyright>
+    <NeutralLanguage>en</NeutralLanguage>
+    <IncludeSourceRevisionInInformationalVersion>false</IncludeSourceRevisionInInformationalVersion>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <Deterministic>true</Deterministic>
+    <DebugType>embedded</DebugType>
+    <SatelliteResourceLanguages>en</SatelliteResourceLanguages>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="System.Windows.Forms" />
+    <Reference Include="System.Drawing" />
+    <Reference Include="System.Management" />
+    <Reference Include="System.Web.Extensions" />
+  </ItemGroup>
+
+</Project>
