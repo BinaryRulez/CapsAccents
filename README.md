@@ -1,139 +1,156 @@
 <p align="center">
-  <img src="assets/icon-256.png" width="96" alt="CapsAccents icon">
+  <img src="assets/icon-256.png" width="96" alt="Icône CapsAccents">
 </p>
 
 <h1 align="center">CapsAccents</h1>
 
 <p align="center">
-  <b>Caps Lock + é → É</b> on Windows AZERTY keyboards, just like on a Mac.<br>
+  <b>Verr. Maj + é → É</b> sur les claviers AZERTY sous Windows, comme sur Mac.<br>
   <a href="https://github.com/BinaryRulez/CapsAccents/actions/workflows/build.yml"><img src="https://github.com/BinaryRulez/CapsAccents/actions/workflows/build.yml/badge.svg" alt="Build"></a>
-  <a href="https://github.com/BinaryRulez/CapsAccents/releases/latest"><img src="https://img.shields.io/github/v/release/BinaryRulez/CapsAccents" alt="Latest release"></a>
-  <a href="LICENSE"><img src="https://img.shields.io/github/license/BinaryRulez/CapsAccents" alt="MIT license"></a>
+  <a href="https://github.com/BinaryRulez/CapsAccents/releases/latest"><img src="https://img.shields.io/github/v/release/BinaryRulez/CapsAccents" alt="Dernière version"></a>
+  <a href="LICENSE"><img src="https://img.shields.io/github/license/BinaryRulez/CapsAccents" alt="Licence MIT"></a>
 </p>
 
-> 🇫🇷 *Avec Verr. Maj, les touches é è ç à ù tapent É È Ç À Ù, comme sur Mac. Interface en français et en anglais.*
+> **Alt+0201. Alt+0200. Alt+0199.** Si ces nombres vous disent quelque chose, vous avez déjà perdu
+> trop de temps à écrire « ÉCOLE », « À BIENTÔT » ou « ÇA SUFFIT » en majuscules.
+> CapsAccents rend votre pavé numérique à sa vocation première : la comptabilité.
 
-On a French AZERTY keyboard, Windows treats Caps Lock as a Shift lock for the number row: with Caps Lock on,
-**é** types **2** and there is no way to type **É**. CapsAccents fixes that. It is a tiny tray app
-(~70 KB, no dependencies, no admin rights) that only steps in when Caps Lock is on.
+*🇬🇧 Caps Lock + é → É on Windows AZERTY keyboards, like on a Mac. The app speaks English and French.*
 
-## Install
+Sur un clavier AZERTY, Windows a décidé que Verr. Maj servirait surtout à taper des chiffres. Résultat :
+avec Verr. Maj, **é** donne **2**, et **É** reste un mythe. Les Mac, eux, savent faire ça depuis toujours,
+et ils ne se privent pas de le rappeler.
 
-**One command** (PowerShell, no admin rights) – also the way to update:
+CapsAccents corrige ce petit scandale national. C'est une minuscule application (~75 Ko, aucune
+dépendance, aucun droit administrateur) qui se loge près de l'horloge et n'intervient que quand
+Verr. Maj est enclenché. Le reste du temps, elle se fait oublier.
+
+## Installation
+
+**En une commande** (PowerShell, sans droits admin). C'est aussi comme ça qu'on met à jour :
 
 ```powershell
 irm https://raw.githubusercontent.com/BinaryRulez/CapsAccents/main/install.ps1 | iex
 ```
 
-**Or** download `CapsAccents.exe` from the [latest release](https://github.com/BinaryRulez/CapsAccents/releases/latest)
-and double-click it. It installs itself for the current user, starts with Windows and appears in
-*Settings › Apps › Installed apps*. You can delete the downloaded file afterwards.
+**Ou** téléchargez `CapsAccents.exe` depuis la [dernière version](https://github.com/BinaryRulez/CapsAccents/releases/latest)
+et double-cliquez dessus. Il s'installe tout seul pour votre compte, démarre avec Windows et apparaît
+dans *Paramètres › Applications › Applications installées*. Le fichier téléchargé peut ensuite partir
+à la corbeille, sa mission est accomplie.
 
-> The exe is not code-signed, so a browser download may trigger SmartScreen
-> (*More info › Run anyway*). The PowerShell command does not.
+> L'exe n'est pas signé (un certificat de signature coûte plus cher que tous les accents de la langue
+> française réunis). Téléchargé depuis un navigateur, il peut donc déclencher SmartScreen :
+> *Informations complémentaires › Exécuter quand même*. La commande PowerShell n'a pas ce problème.
 
-## What it does
+## Ce que ça change
 
-With **Caps Lock on**:
+Avec **Verr. Maj enclenché** :
 
-| Key | Windows alone | With CapsAccents |
+| Touche | Windows tout seul | Avec CapsAccents |
 |---|---|---|
 | `é` `è` `ç` `à` `ù` | `2` `7` `9` `0` `%` | **`É` `È` `Ç` `À` `Ù`** |
-| `&` `"` `'` `(` `-` `_` `)` `=` | `1` `3` `4` `5` `6` `8` `°` `+` | unchanged ¹ |
-| Shift + number row | `&` `é` `"` … | `1` `2` `3` … ¹ |
-| `^` / `¨` then a letter | `Ê` `Â` `Î` `Ô` `Û` `Ë` `Ï` `Ü` | same (already worked) |
-| Letters, Ctrl / Alt / Win shortcuts, AltGr | | not touched |
+| `&` `"` `'` `(` `-` `_` `)` `=` | `1` `3` `4` `5` `6` `8` `°` `+` | inchangées ¹ |
+| Maj + rangée du haut | `&` `é` `"` … | `1` `2` `3` … ¹ |
+| `^` ou `¨` puis une lettre | `Ê` `Â` `Î` `Ô` `Û` `Ë` `Ï` `Ü` | pareil (ça marchait déjà, on n'y touche pas) |
+| Lettres, raccourcis Ctrl / Alt / Win, AltGr | | aucun changement |
 
-¹ *Mac-style number row*, on by default. Turn it off in the menu to keep digits on `&` `"` `'` `(`…
-and only change `é è ç à ù`.
+¹ *Rangée du haut façon Mac*, activée par défaut. Désactivez-la dans le menu si vous tenez à garder
+les chiffres sur `&` `"` `'` `(`… et ne corriger que `é è ç à ù`.
 
-The logic is layout-aware (it asks Windows what each key types), so it also behaves sensibly with Belgian
-AZERTY and leaves other layouts alone.
+CapsAccents demande à Windows ce que tape chaque touche plutôt que de deviner : il se comporte donc
+correctement avec l'AZERTY belge et laisse les autres dispositions tranquilles.
 
-## Tray menu
+## Le menu
 
-Right-click the **É** icon near the clock (on Windows 11, drag it out of the `^` overflow to keep it visible):
+Clic droit sur l'icône **É** près de l'horloge. Sous Windows 11, elle se cache d'abord derrière la petite
+flèche `^` : faites-la glisser sur la barre des tâches, elle le mérite.
 
-| Item | |
+| Élément | |
 |---|---|
-| **Active** / **Suspended** | current state (the icon turns translucent when suspended) |
-| **Suspend** / **Resume** | temporarily restore the standard Windows behaviour |
-| **Caps Lock leaves & " ' ( unchanged (Mac style)** | the option above |
-| **Language** | Automatic (Windows language), English, Français |
-| **Check for updates…** | downloads and installs the latest release (SHA-256 verified) |
-| **CapsAccents x.y.z on GitHub** | this page |
-| **Quit** | stops CapsAccents **and removes it from startup**; launch it from the Start menu to bring it back |
+| **Actif** / **Suspendu** | l'état actuel (l'icône devient translucide quand elle fait la sieste) |
+| **Suspendre** / **Réactiver** | retrouver temporairement le comportement Windows d'origine |
+| **Verr. Maj laisse & " ' ( inchangés (comme sur Mac)** | l'option ci-dessus |
+| **Langue** | Automatique (langue de Windows), English, Français |
+| **Rechercher des mises à jour…** | télécharge, vérifie (SHA-256) et installe la dernière version |
+| **CapsAccents x.y.z sur GitHub** | cette page |
+| **Quitter** | arrête CapsAccents **et le retire du démarrage**. Relancez-le depuis le menu Démarrer pour le retrouver |
 
-## Uninstall
+## Désinstallation
 
-*Settings › Apps › Installed apps › CapsAccents › Uninstall*, or:
+On ne vous retient pas (enfin, un peu quand même) : *Paramètres › Applications › Applications installées
+› CapsAccents › Désinstaller*, ou :
 
 ```powershell
 & "$env:LOCALAPPDATA\Programs\CapsAccents\CapsAccents.exe" --uninstall
 ```
 
-This removes the app, its startup entry, Start menu shortcut, settings and files.
+Tout part : l'application, le démarrage automatique, le raccourci, les réglages et les fichiers.
+Vos Alt+0201 vous attendent là où vous les aviez laissés.
 
-## Good to know
+## Bon à savoir
 
-- **Privacy** – CapsAccents uses a low-level keyboard hook, but only looks at the number row and `ù` while
-  Caps Lock is on, and never stores or sends anything. It makes no network request except when you click
-  *Check for updates*. Because hooking the keyboard and starting with Windows is also what malware does,
-  some antivirus or corporate security tools may be wary of it; the source is all here.
-- **Elevated windows** – Windows does not let a normal app type into windows run as administrator:
-  there, Caps Lock keeps its standard behaviour.
-- **Requirements** – Windows 10 (1903 or later) or Windows 11, with the built-in .NET Framework 4.8.
-- **Diagnostics** – install, update and uninstall steps are logged to `%TEMP%\CapsAccents.log`
-  (never keystrokes).
+- **Vie privée** – CapsAccents utilise un crochet clavier, mais ne regarde que la rangée du haut et `ù`,
+  seulement quand Verr. Maj est enclenché, et n'enregistre ni n'envoie rien. Il ne se connecte à Internet
+  que quand vous cliquez sur *Rechercher des mises à jour*. Comme intercepter le clavier et démarrer avec
+  Windows est aussi le passe-temps favori des logiciels malveillants, certains antivirus ou outils
+  d'entreprise peuvent le regarder de travers. Le code est entièrement ici, il n'a rien à cacher.
+- **Fenêtres administrateur** – Windows interdit à une application normale de taper dans une fenêtre
+  lancée en administrateur : là, Verr. Maj garde son comportement habituel.
+- **Prérequis** – Windows 10 (1903 ou plus récent) ou Windows 11, avec le .NET Framework 4.8 déjà fourni
+  par Windows. Rien d'autre à installer.
+- **Diagnostic** – les étapes d'installation, de mise à jour et de désinstallation sont notées dans
+  `%TEMP%\CapsAccents.log`. Jamais les frappes.
+- **Ancienne version** – si le prototype PowerShell `MajAccents.ps1` tourne encore, il est arrêté et
+  supprimé automatiquement à l'installation.
 
-## Command line
+## Ligne de commande
 
 | | |
 |---|---|
-| `CapsAccents.exe` | install / update (downloaded copy) or start (installed copy) |
-| `CapsAccents.exe --install [--quiet]` | force install / update, no dialogs with `--quiet` |
-| `CapsAccents.exe --uninstall [--quiet]` | uninstall |
-| `CapsAccents.exe --self-test report.txt` | run the built-in checks (used by the CI) |
+| `CapsAccents.exe` | installe / met à jour (copie téléchargée) ou démarre (copie installée) |
+| `CapsAccents.exe --install [--quiet]` | force l'installation ou la mise à jour, sans fenêtre avec `--quiet` |
+| `CapsAccents.exe --uninstall [--quiet]` | désinstalle |
+| `CapsAccents.exe --self-test rapport.txt` | lance les vérifications intégrées (utilisé par la CI) |
 
-## Development
+## Développement
 
 ```
 src/CapsAccents/
-├── Program.cs                  entry point, command line
-├── AppInfo.cs                  names, paths, registry keys
+├── Program.cs                  point d'entrée, ligne de commande
+├── AppInfo.cs                  noms, chemins, clés de registre
 ├── Core/
-│   ├── CapsLockTransformer.cs  what a key should type with Caps Lock on (pure, testable)
-│   ├── KeyboardHook.cs         low-level hook + SendInput
+│   ├── CapsLockTransformer.cs  ce qu'une touche doit taper avec Verr. Maj (logique pure, testable)
+│   ├── KeyboardHook.cs         crochet clavier bas niveau + SendInput
 │   ├── Settings.cs             HKCU\Software\BinaryRulez\CapsAccents
-│   ├── SingleInstance.cs       one instance per session, exit/show signals
-│   ├── SelfTest.cs             --self-test (runs on the real French layout in CI)
+│   ├── SingleInstance.cs       une seule instance par session, signaux quitter / afficher
+│   ├── SelfTest.cs             --self-test (tourne sur la vraie disposition AZERTY dans la CI)
 │   └── Log.cs
-├── UI/                         tray icon, menu, dialogs
-├── Setup/                      install / uninstall, updates, cleanup of the old PowerShell version
-├── Localization/Strings.cs     English and French texts
-└── Native/                     Win32 declarations, Start menu shortcut
+├── UI/                         icône, menu, boîtes de dialogue
+├── Setup/                      installation, désinstallation, mises à jour, nettoyage de l'ancienne version
+├── Localization/Strings.cs     textes anglais et français
+└── Native/                     déclarations Win32, raccourci du menu Démarrer
 ```
 
-Build (Windows, .NET SDK 8+ – nothing else needed):
+Compilation (Windows, SDK .NET 8 ou plus, rien d'autre) :
 
 ```powershell
 dotnet build src/CapsAccents/CapsAccents.csproj -c Release
 ```
 
-The exe targets .NET Framework 4.8, which ships with Windows, so the output is a single small file.
-`tools/generate-icon.py` regenerates `assets/CapsAccents.ico`.
+L'exe cible le .NET Framework 4.8, livré avec Windows : le résultat tient en un seul petit fichier.
+`tools/generate-icon.py` régénère `assets/CapsAccents.ico`.
 
-### Continuous integration and releases
+### Intégration continue et publication
 
-[`.github/workflows/build.yml`](.github/workflows/build.yml) runs on every push and pull request on a
-Windows runner: build (warnings are errors), `--self-test` against the real French AZERTY layout, and a full
-install → reinstall → uninstall cycle.
+[`.github/workflows/build.yml`](.github/workflows/build.yml) tourne à chaque push et pull request sur une
+machine Windows : compilation (le moindre avertissement est une erreur), `--self-test` sur la vraie
+disposition AZERTY, puis un cycle complet installation → réinstallation → désinstallation.
 
-**To publish a release:** bump `<Version>` in `src/CapsAccents/CapsAccents.csproj`, add a section to
-[CHANGELOG.md](CHANGELOG.md) and push to `main`. When the build passes and the tag `v<version>` does not
-exist yet, the workflow creates the tag and the GitHub release with `CapsAccents.exe`, `install.ps1` and
-`SHA256SUMS.txt`, using the changelog section as release notes.
+**Pour publier une version :** augmentez `<Version>` dans `src/CapsAccents/CapsAccents.csproj`, ajoutez
+une section au [CHANGELOG.md](CHANGELOG.md) et poussez sur `main`. Si la compilation passe et que le tag
+`v<version>` n'existe pas encore, le workflow crée le tag et la release GitHub (`CapsAccents.exe`,
+`install.ps1`, `SHA256SUMS.txt`), avec la section du changelog comme notes de version.
 
-## License
+## Licence
 
-[MIT](LICENSE) © 2026 BinaryRulez
+[MIT](LICENSE) © 2026 BinaryRulez. Faites-en ce que vous voulez, mais avec les accents.
