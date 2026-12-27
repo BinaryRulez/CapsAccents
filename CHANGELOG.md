@@ -4,6 +4,12 @@ All notable changes to CapsAccents are documented here. The format follows
 [Keep a Changelog](https://keepachangelog.com/en/1.1.0/) and the project uses [Semantic Versioning](https://semver.org/).
 The section matching a version becomes the notes of its GitHub release.
 
+## [1.1.0] - 2026-12-27
+
+- Les mises à jour marchent comme dans les autres utilitaires BinaryRulez. Quand il y en a une, un clic sur la notification l'installe.
+- Pas eu le temps de cliquer ? « Installer la mise à jour x.y.z » reste dans le menu du clic droit, à côté de « Rechercher une mise à jour ».
+- Si la mise à jour a été retirée entre-temps, un message le dit et l'entrée disparaît du menu.
+
 ## [1.0.1] - 2026-12-06
 
 Moins de faux positifs antivirus : l'application ne fait plus rien qui ressemble, de loin, à ce que font les logiciels malveillants.
