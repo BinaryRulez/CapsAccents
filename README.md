@@ -71,7 +71,8 @@ flèche `^` : faites-la glisser sur la barre des tâches, elle le mérite.
 | **Suspendre** / **Réactiver** | retrouver temporairement le comportement Windows d'origine |
 | **Verr. Maj laisse & " ' ( inchangés (comme sur Mac)** | l'option ci-dessus |
 | **Langue** | Automatique (langue de Windows), English, Français |
-| **Rechercher des mises à jour…** | télécharge, vérifie (SHA-256) et installe la dernière version |
+| **Rechercher une mise à jour** | si une version plus récente existe, un clic sur la notification la télécharge, la vérifie (SHA-256) et l'installe |
+| **Installer la mise à jour x.y.z** | la même chose plus tard ; présent seulement quand une mise à jour a été trouvée |
 | **CapsAccents x.y.z sur GitHub** | cette page |
 | **Quitter** | arrête CapsAccents **et le retire du démarrage**. Relancez-le depuis le menu Démarrer pour le retrouver |
 
@@ -91,7 +92,7 @@ Vos Alt+0201 vous attendent là où vous les aviez laissés.
 
 - **Vie privée** – CapsAccents utilise un crochet clavier, mais ne regarde que la rangée du haut et `ù`,
   seulement quand Verr. Maj est enclenché, et n'enregistre ni n'envoie rien. Il ne se connecte à Internet
-  que quand vous cliquez sur *Rechercher des mises à jour*.
+  que quand vous cliquez sur *Rechercher une mise à jour*.
 - **Fenêtres administrateur** – Windows interdit à une application normale de taper dans une fenêtre
   lancée en administrateur : là, Verr. Maj garde son comportement habituel.
 - **Prérequis** – Windows 10 (1903 ou plus récent) ou Windows 11, avec le .NET Framework 4.8 déjà fourni

@@ -2,8 +2,8 @@ using System;
 using System.Diagnostics;
 using System.Drawing;
 using System.Threading;
-using System.Threading.Tasks;
 using System.Windows.Forms;
+using BinaryRulez;
 using CapsAccents.Core;
 using CapsAccents.Localization;
 using CapsAccents.Native;
@@ -25,10 +25,10 @@ namespace CapsAccents.UI
         private readonly ToolStripMenuItem _macMode = new ToolStripMenuItem();
         private readonly ToolStripMenuItem _language = new ToolStripMenuItem();
         private readonly ToolStripMenuItem _languageAuto = new ToolStripMenuItem();
-        private readonly ToolStripMenuItem _update = new ToolStripMenuItem();
         private readonly ToolStripMenuItem _about = new ToolStripMenuItem();
         private readonly ToolStripMenuItem _quit = new ToolStripMenuItem();
         private readonly System.Windows.Forms.Timer _timer = new System.Windows.Forms.Timer();
+        private readonly UpdateMenu _updates;
         private readonly Control _invoker = new Control();
         private readonly EventWaitHandle _exitEvent;
         private readonly EventWaitHandle _showEvent;
@@ -39,7 +39,6 @@ namespace CapsAccents.UI
         private IntPtr _iconHandle = IntPtr.Zero;
         private int _iconKey = -1;
         private int _ticks;
-        private bool _updating;
 
         /// <summary>Runs the resident instance. Returns the process exit code.</summary>
         public static int Run(bool welcome, bool updated)
@@ -80,6 +79,12 @@ namespace CapsAccents.UI
             _hook.MacMode = Settings.MacMode;
             _hook.Install();
 
+            _updates = new UpdateMenu(_tray, AppInfo.Name, AppInfo.Version, FindUpdate, () => Strings.Language == "fr")
+            {
+                LogError = (what, ex) => Log.Write(what + " failed: " + ex),
+            };
+            _updates.Started += ExitThread;
+
             _title.Font = new Font(_menu.Font, FontStyle.Bold);
             _toggle.Click += (s, e) => SetActive(!_hook.Enabled);
             _macMode.Click += (s, e) => ToggleMacMode();
@@ -93,7 +98,6 @@ namespace CapsAccents.UI
                 item.Click += (s, e) => SetLanguage(c);
                 _language.DropDownItems.Add(item);
             }
-            _update.Click += (s, e) => CheckForUpdates();
             _about.Click += (s, e) => OpenUrl(AppInfo.RepoUrl);
             _quit.Click += (s, e) => Quit();
 
@@ -101,9 +105,9 @@ namespace CapsAccents.UI
             {
                 _title, new ToolStripSeparator(),
                 _toggle, _macMode, _language, new ToolStripSeparator(),
-                _update, _about, new ToolStripSeparator(),
-                _quit,
             });
+            _updates.AddTo(_menu.Items);
+            _menu.Items.AddRange(new ToolStripItem[] { _about, new ToolStripSeparator(), _quit });
 
             _tray.ContextMenuStrip = _menu;
             RefreshTexts();
@@ -134,6 +138,7 @@ namespace CapsAccents.UI
                 _hook.Dispose();
                 _tray.Visible = false;
                 _tray.Dispose();
+                _updates.Dispose();
                 _menu.Dispose();
                 _invoker.Dispose();
                 if (_icon != null)
@@ -176,39 +181,18 @@ namespace CapsAccents.UI
             ExitThread();
         }
 
-        private async void CheckForUpdates()
+        private static AppUpdate FindUpdate()
         {
-            if (_updating)
-                return;
-            _updating = true;
-            _update.Enabled = false;
-            try
+            Updater.ReleaseInfo latest = Updater.GetLatest();
+            if (latest.Version <= AppInfo.Version)
+                return null;
+            return new AppUpdate(latest.Version, () =>
             {
-                Updater.ReleaseInfo latest = await Task.Run(() => Updater.GetLatest());
-                if (latest.Version <= AppInfo.Version)
-                {
-                    Dialogs.Info(Strings.UpToDate(AppInfo.VersionText));
-                    return;
-                }
-                if (!Dialogs.Confirm(Strings.UpdateAvailable(latest.Version.ToString(3), AppInfo.VersionText), true))
-                    return;
-
-                Notify(AppInfo.Name, Strings.Downloading);
-                string exe = await Task.Run(() => Updater.Download(latest));
+                string exe = Updater.Download(latest);
                 Log.Write("Starting update to " + latest.Version.ToString(3));
                 // The new version installs itself, waits for this process to exit and restarts.
                 Process.Start(new ProcessStartInfo(exe, "--install") { UseShellExecute = false });
-                ExitThread();
-            }
-            catch (Exception ex)
-            {
-                Dialogs.Error(Strings.UpdateFailed(ex.Message));
-            }
-            finally
-            {
-                _updating = false;
-                _update.Enabled = true;
-            }
+            });
         }
 
         // ------------------------------------------------------------------ display
@@ -230,7 +214,7 @@ namespace CapsAccents.UI
                 if (menuItem != null)
                     menuItem.Checked = menuItem == _languageAuto ? setting == Settings.LanguageAuto : (string)menuItem.Tag == setting;
             }
-            _update.Text = Strings.CheckForUpdates;
+            _updates.RefreshTexts();
             _about.Text = Strings.About(AppInfo.VersionText);
             _quit.Text = Strings.Quit;
             _tray.Text = active ? Strings.TooltipActive : Strings.TooltipSuspended;
@@ -275,7 +259,7 @@ namespace CapsAccents.UI
 
         private void Notify(string title, string text)
         {
-            _tray.ShowBalloonTip(6000, title, text, ToolTipIcon.Info);
+            _updates.Notify(title, text);
         }
 
         private void OnUiThread(Action action)

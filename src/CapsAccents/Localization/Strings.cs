@@ -38,7 +38,6 @@ namespace CapsAccents.Localization
         public static string MacMode { get { return T("Caps Lock leaves & \" ' ( unchanged (Mac style)", "Verr. Maj laisse & \" ' ( inchangés (comme sur Mac)"); } }
         public static string LanguageMenu { get { return T("Language", "Langue"); } }
         public static string LanguageAuto { get { return T("Automatic (Windows language)", "Automatique (langue de Windows)"); } }
-        public static string CheckForUpdates { get { return T("Check for updates…", "Rechercher des mises à jour…"); } }
         public static string About(string version) { return string.Format(T("CapsAccents {0} on GitHub", "CapsAccents {0} sur GitHub"), version); }
         public static string Quit { get { return T("Quit", "Quitter"); } }
         public static string TooltipActive { get { return T("CapsAccents: active", "CapsAccents : actif"); } }
@@ -57,16 +56,8 @@ namespace CapsAccents.Localization
         public static string AlreadyRunningTitle { get { return T("CapsAccents is already running", "CapsAccents est déjà actif"); } }
         public static string AlreadyRunningText { get { return T("Right-click the É icon near the clock to suspend, change settings or quit.", "Clic droit sur l'icône É près de l'horloge pour suspendre, régler ou quitter."); } }
         public static string UpdatedTitle(string version) { return string.Format(T("CapsAccents updated to {0}", "CapsAccents mis à jour en version {0}"), version); }
-        public static string Downloading { get { return T("Downloading the update…", "Téléchargement de la mise à jour…"); } }
 
         // ---- Dialogs
-        public static string UpToDate(string version) { return string.Format(T("You have the latest version ({0}).", "Vous avez la dernière version ({0})."), version); }
-        public static string UpdateAvailable(string latest, string current)
-        {
-            return string.Format(T("CapsAccents {0} is available (you have {1}).\n\nInstall it now?",
-                                   "CapsAccents {0} est disponible (vous avez la {1}).\n\nL'installer maintenant ?"), latest, current);
-        }
-        public static string UpdateFailed(string reason) { return string.Format(T("The update failed:\n\n{0}", "La mise à jour a échoué :\n\n{0}"), reason); }
         public static string ChecksumMismatch { get { return T("The downloaded file is damaged (SHA-256 mismatch).", "Le fichier téléchargé est endommagé (SHA-256 différent)."); } }
         public static string NoExeInRelease { get { return T("The latest release does not contain CapsAccents.exe.", "La dernière version publiée ne contient pas CapsAccents.exe."); } }
         public static string InstallFailed(string reason) { return string.Format(T("CapsAccents could not be installed:\n\n{0}", "CapsAccents n'a pas pu être installé :\n\n{0}"), reason); }
