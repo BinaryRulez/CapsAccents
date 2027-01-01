@@ -1,39 +1,48 @@
 name: Build
 
-# Every push and pull request is built and tested on Windows.
-# On main, if the <Version> in src/CapsAccents/CapsAccents.csproj has no "v<version>" tag yet,
-# the release job tags that commit and publishes a GitHub release automatically.
+# Pull request: a quick build and test. What passes is kept.
+# Merge: when src/CapsAccents/CapsAccents.csproj holds a version that has no release yet, what the pull request has built and tested is published as it is (.github/plan.sh).
 
 on:
   push:
     branches: [main]
   pull_request:
+    paths-ignore: ['**.md', 'docs/**', LICENSE]
   workflow_dispatch:
-
-concurrency:
-  group: build-${{ github.ref }}
-  cancel-in-progress: false
 
 permissions:
   contents: read
+  actions: read
+  pull-requests: read
+
+concurrency:
+  group: build-${{ github.ref }}
+  cancel-in-progress: ${{ github.event_name == 'pull_request' }}
 
 jobs:
+  plan:
+    name: Plan
+    runs-on: ubuntu-latest
+    outputs:
+      version: ${{ steps.plan.outputs.version }}
+      publish: ${{ steps.plan.outputs.publish }}
+      run: ${{ steps.plan.outputs.run }}
+      todo: ${{ steps.plan.outputs.todo }}
+    steps:
+      - uses: actions/checkout@v7
+
+      - id: plan
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: bash .github/plan.sh src/CapsAccents/CapsAccents.csproj release-windows
+
   build:
     name: Build and test (Windows)
+    needs: plan
+    if: contains(needs.plan.outputs.todo, 'release-windows')
     runs-on: windows-latest
-    outputs:
-      version: ${{ steps.version.outputs.version }}
     steps:
       - uses: actions/checkout@v5
-
-      - name: Read version
-        id: version
-        shell: pwsh
-        run: |
-          $version = ([xml](Get-Content src/CapsAccents/CapsAccents.csproj)).Project.PropertyGroup.Version | Where-Object { $_ } | Select-Object -First 1
-          if ($version -notmatch '^\d+\.\d+\.\d+$') { throw "Invalid <Version> '$version' (expected major.minor.patch)" }
-          "version=$version" >> $env:GITHUB_OUTPUT
-          Write-Host "Version $version"
 
       - name: Build
         shell: pwsh
@@ -76,7 +85,7 @@ jobs:
           Start-Sleep -Seconds 3
           Assert (Test-Path $exe) 'exe copied to %LOCALAPPDATA%\Programs\CapsAccents'
           $entry = Get-ItemProperty $uninstallKey
-          Assert ($entry.DisplayVersion -eq '${{ steps.version.outputs.version }}') "Installed apps entry, version $($entry.DisplayVersion)"
+          Assert ($entry.DisplayVersion -eq '${{ needs.plan.outputs.version }}') "Installed apps entry, version $($entry.DisplayVersion)"
           Assert ($entry.UninstallString -like '*--uninstall*') 'uninstall command registered'
           Assert ((Get-ItemProperty $runKey).CapsAccents -like '*--autostart*') 'starts with the session'
           Assert (Test-Path "$env:APPDATA\Microsoft\Windows\Start Menu\Programs\CapsAccents.lnk") 'Start menu shortcut'
@@ -100,20 +109,22 @@ jobs:
 
       - uses: actions/upload-artifact@v7
         with:
-          name: CapsAccents-${{ steps.version.outputs.version }}
+          name: release-windows
           path: dist/
           if-no-files-found: error
 
   release:
     name: Publish release
-    needs: build
-    if: github.event_name != 'pull_request' && github.ref == 'refs/heads/main'
+    needs: [plan, build]
+    # The build is skipped when the pull request has done it.
+    if: "!cancelled() && !failure() && needs.plan.outputs.publish == 'true'"
     runs-on: ubuntu-latest
     permissions:
       contents: write
+      actions: read
     env:
       GH_TOKEN: ${{ github.token }}
-      VERSION: ${{ needs.build.outputs.version }}
+      VERSION: ${{ needs.plan.outputs.version }}
     steps:
       - uses: actions/checkout@v5
 
@@ -130,10 +141,12 @@ jobs:
       - uses: actions/download-artifact@v8
         if: steps.check.outputs.publish == 'true'
         with:
-          name: CapsAccents-${{ needs.build.outputs.version }}
+          name: release-windows
           path: dist
+          run-id: ${{ contains(needs.plan.outputs.todo, 'release-windows') && github.run_id || needs.plan.outputs.run }}
+          github-token: ${{ github.token }}
 
-      - name: Create release v${{ needs.build.outputs.version }}
+      - name: Create release v${{ needs.plan.outputs.version }}
         if: steps.check.outputs.publish == 'true'
         run: |
           cd dist
